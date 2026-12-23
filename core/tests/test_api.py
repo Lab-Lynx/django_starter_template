@@ -1,12 +1,18 @@
 import pytest
 from rest_framework.test import APIClient
 
-from core.models import Task
+from core.models import Project, Task
 
 
 @pytest.fixture
 def client():
     return APIClient()
+
+
+@pytest.fixture
+def project(django_user_model):
+    owner = django_user_model.objects.create_user("ada", password="test-pass")
+    return Project.objects.create(name="House", owner=owner)
 
 
 @pytest.mark.django_db
@@ -67,6 +73,22 @@ class TestTaskEndpoints:
 
         assert response.status_code == 204
         assert Task.objects.count() == 0
+
+    def test_task_shows_its_project(self, client, project):
+        created = client.post("/api/tasks/", {"title": "Paint", "project": project.id})
+        without = client.post("/api/tasks/", {"title": "Alone"})
+
+        assert created.status_code == 201
+        assert created.data["project"] == project.id
+        assert created.data["project_name"] == "House"
+        assert without.data["project"] is None
+        assert without.data["project_name"] is None
+
+    def test_create_rejects_unknown_project(self, client):
+        response = client.post("/api/tasks/", {"title": "Paint", "project": 99999})
+
+        assert response.status_code == 400
+        assert "project" in response.data
 
     def test_mark_done_action(self, client):
         task = Task.objects.create(title="Almost there")

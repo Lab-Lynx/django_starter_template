@@ -56,7 +56,7 @@ ruff check . --fix    # fix what can be fixed automatically
 │   ├── urls.py              Top-level routes; /api/ points at the core app
 │   ├── wsgi.py / asgi.py    Server entrypoints (you rarely touch these)
 ├── core/                    The application
-│   ├── models.py            Task model and its behaviour
+│   ├── models.py            Project and Task models and their behaviour
 │   ├── serializers.py       Converts models to/from JSON, validates input
 │   ├── views.py             Endpoint logic
 │   ├── urls.py              Routes for the core app
@@ -83,6 +83,9 @@ ruff check . --fix    # fix what can be fixed automatically
 | PATCH | `/api/tasks/{id}/` | Update some fields of a task |
 | DELETE | `/api/tasks/{id}/` | Delete a task |
 | POST | `/api/tasks/{id}/done/` | Mark a task done |
+
+A task can belong to a project: send `project` with the project's ID. The answer also
+has `project_name`. There are no project endpoints yet. Create projects in the admin.
 
 Query parameters on the list endpoint:
 
@@ -114,7 +117,10 @@ curl -X POST http://localhost:8000/api/tasks/ \
 
 - The database is SQLite, stored in `db.sqlite3`. It's gitignored. Delete it and
   re-run `migrate` any time you want a clean slate.
-- There's no authentication in this template. Endpoints are open by default.
+- Endpoints are open by default. Users exist (Django's own user model), and each
+  project has an `owner`, but no endpoint checks it. To call an endpoint as a user, send a
+  username and password with `curl -u name:password`, or use
+  `client.force_authenticate(user)` in tests.
 - `SECRET_KEY` has an insecure development default so the project runs with no
   configuration. Copy `.env.example` to `.env` if you want to override settings.
 - Create an admin login with `python manage.py createsuperuser`, then visit
