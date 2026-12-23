@@ -5,6 +5,7 @@ from core.models import Task
 
 class TaskSerializer(serializers.ModelSerializer):
     is_done = serializers.BooleanField(read_only=True)
+    project_name = serializers.CharField(source="project.name", read_only=True, default=None)
 
     class Meta:
         model = Task
@@ -14,6 +15,8 @@ class TaskSerializer(serializers.ModelSerializer):
             "description",
             "status",
             "is_done",
+            "project",
+            "project_name",
             "created_at",
             "updated_at",
         ]

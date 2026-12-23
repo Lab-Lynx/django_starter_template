@@ -1,6 +1,6 @@
 import pytest
 
-from core.models import Task
+from core.models import Project, Task
 
 
 @pytest.mark.django_db
@@ -32,3 +32,15 @@ class TestTaskModel:
         titles = list(Task.objects.values_list("title", flat=True))
 
         assert titles == [second.title, first.title]
+
+
+@pytest.mark.django_db
+class TestProjectModel:
+    def test_project_belongs_to_a_user_and_has_tasks(self, django_user_model):
+        owner = django_user_model.objects.create_user("ada", password="test-pass")
+        project = Project.objects.create(name="House", owner=owner)
+        task = Task.objects.create(title="Paint", project=project)
+
+        assert str(project) == "House"
+        assert list(owner.projects.all()) == [project]
+        assert list(project.tasks.all()) == [task]
